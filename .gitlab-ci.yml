@@ -1,0 +1,43 @@
+stages:
+  - build
+  - test
+  - deploy
+
+# Step build aplikasi Vue.js
+build_app:
+  stage: build
+  image: node:18
+  script:
+    - echo "Installing dependencies..."
+    - npm install
+    - echo "Building app..."
+    - npm run build
+  artifacts:
+    paths:
+      - dist
+  only:
+    - main
+
+# Step test aplikasi Vue.js (pakai Vitest)
+test_app:
+  stage: test
+  image: node:18
+  dependencies:
+    - build_app
+  script:
+    - echo "Running tests..."
+    - npm run test:unit
+
+# Step deploy ke GitLab Pages
+pages:
+  stage: deploy
+  dependencies:
+    - build_app
+  script:
+    - echo "Deploying to GitLab Pages..."
+    - mv dist public
+  artifacts:
+    paths:
+      - public
+  only:
+    - main
